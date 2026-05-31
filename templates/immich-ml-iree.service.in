@@ -1,0 +1,16 @@
+[Unit]
+Description=Immich ML IREE sidecar
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=@APP_DIR@
+Environment=PYTHONPATH=@APP_DIR@:@IREE_PORT_DIR@/src
+Environment=IREE_VMFB_DIR=@VMFB_DIR@
+ExecStart=@VENV@/bin/python -m gunicorn immich_ml.main:app -k immich_ml.config.CustomUvicornWorker -b @BIND@ -w 1 -t 300
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
